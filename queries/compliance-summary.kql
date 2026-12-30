@@ -1,0 +1,16 @@
+// Azure Resource Graph — compliance summary per policy in the initiative.
+// Use this as the rollout dashboard: audit-mode counts should trend to zero
+// (or to documented exemptions) before any policy moves to Deny.
+policyresources
+| where type =~ "microsoft.policyinsights/policystates"
+| extend complianceState = tostring(properties.complianceState),
+         policyAssignmentName = tostring(properties.policyAssignmentName),
+         policyDefinitionReferenceId = tostring(properties.policyDefinitionReferenceId)
+| where policyAssignmentName =~ "azure-policy-guardrails"
+| summarize compliant = countif(complianceState =~ "Compliant"),
+            nonCompliant = countif(complianceState =~ "NonCompliant"),
+            exempt = countif(complianceState =~ "Exempt")
+  by policyDefinitionReferenceId
+| extend total = compliant + nonCompliant,
+         compliancePercent = iff(total == 0, 100.0, round(100.0 * compliant / total, 1))
+| order by compliancePercent asc

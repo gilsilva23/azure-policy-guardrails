@@ -1,0 +1,16 @@
+// Azure Resource Graph — non-compliant resources for this initiative.
+// Run in Azure Resource Graph Explorer (or `az graph query`) with access to
+// the subscriptions in scope. Policy state lives in the policyresources table.
+policyresources
+| where type =~ "microsoft.policyinsights/policystates"
+| extend complianceState = tostring(properties.complianceState),
+         policyAssignmentName = tostring(properties.policyAssignmentName),
+         policyDefinitionReferenceId = tostring(properties.policyDefinitionReferenceId),
+         resourceId = tostring(properties.resourceId),
+         resourceType = tostring(properties.resourceType),
+         resourceLocation = tostring(properties.resourceLocation)
+| where policyAssignmentName =~ "azure-policy-guardrails"
+| where complianceState =~ "NonCompliant"
+| project subscriptionId, resourceGroup, resourceId, resourceType,
+          resourceLocation, policyDefinitionReferenceId
+| order by policyDefinitionReferenceId asc, resourceId asc

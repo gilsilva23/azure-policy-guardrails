@@ -1,0 +1,12 @@
+// Azure Resource Graph — active policy exemptions and their expiry.
+// Exemptions must have an owner and an expiry date (see docs/exemptions.md).
+// Review this weekly; an expired or ownerless exemption is a finding.
+policyresources
+| where type =~ "microsoft.authorization/policyexemptions"
+| extend displayName = tostring(properties.displayName),
+         exemptionCategory = tostring(properties.exemptionCategory),
+         expiresOn = todatetime(properties.expiresOn),
+         policyAssignmentId = tostring(properties.policyAssignmentId)
+| project id, displayName, exemptionCategory, expiresOn, policyAssignmentId,
+          daysUntilExpiry = datetime_diff("day", expiresOn, now())
+| order by expiresOn asc

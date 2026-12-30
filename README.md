@@ -88,5 +88,5 @@ az deployment sub what-if --location eastus --template-file infra/assignment.bic
 
 ## Author
 
-Gil Silva, former Microsoft Cloud Security Engineer (Azure Government Cloud).
+Gil Silva — Cloud Security Engineer, Cybersecurity Consultant and Author.
 Background in FedRAMP/NIST/STIG-aligned security and Azure governance.
